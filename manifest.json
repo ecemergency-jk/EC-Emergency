@@ -1,0 +1,10 @@
+{
+  "name": "EC Emergency",
+  "short_name": "EC Emergency",
+  "description": "EC Emergency Android Family Safety App",
+  "start_url": "/EC-Emergency/",
+  "scope": "/EC-Emergency/",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220"
+}
