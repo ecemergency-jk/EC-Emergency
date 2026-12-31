@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EC Emergency — அவசர உதவி</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 20px; background: #f8fafc; color: #0f172a; }
+    .card { max-width: 560px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    h1 { margin: 0 0 8px; color: #991b1b; font-size: 24px; }
+    .notice { background: #fef2f2; border-left: 4px solid #dc2626; padding: 12px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; }
+    label { display: block; font-weight: 600; margin: 12px 0 6px; }
+    select, input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 15px; }
+    .row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    button { flex: 1; padding: 12px 14px; border: 0; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .sos { background: #dc2626; color: #fff; }
+    .silent { background: #334155; color: #fff; }
+    .secondary { background: #e2e8f0; color: #0f172a; }
+    .footer-links { margin-top: 18px; font-size: 14px; display: flex; justify-content: space-between; }
+    .status { margin-top: 12px; font-size: 14px; color: #0f766e; min-height: 20px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>EC Emergency</h1>
+    <div class="notice">
+      <strong>முக்கிய அறிவிப்பு:</strong> இது உதவிச் செயலி மட்டுமே; அரசு <strong>112 / 108 / 101</strong> சேவைகளுக்கு மாற்றல்ல.
+    </div>
+
+    <label for="scope">Alert Scope</label>
+    <select id="scope">
+      <option value="family">உறவினர் மட்டும் (Family Only)</option>
+      <option value="all">அனைத்துத் துறைகளுக்கும் (112 / 108 / 101 + உறவினர்)</option>
+    </select>
+
+    <label for="medical">Medical ID (Blood Group / Allergy)</label>
+    <input id="medical" type="text" placeholder="உதா: O+, Penicillin Allergy" />
+
+    <label for="contacts">உறவினர் எண்கள்</label>
+    <input id="contacts" type="text" placeholder="Priority 1, 2, 3 எண்கள்" />
+
+    <label for="location">இடம் / GPS குறிப்பு</label>
+    <input id="location" type="text" placeholder="தற்போதைய இடம் அல்லது கடைசி GPS" />
+
+    <div class="row">
+      <button class="sos" onclick="triggerSOS(false)">SOS அனுப்பு</button>
+      <button class="silent" onclick="triggerSOS(true)">Silent SOS</button>
+    </div>
+    <div class="row">
+      <button class="secondary" onclick="copySMS()">SMS காப்பி</button>
+      <button class="secondary" onclick="shareSMS()">SMS பகிர்</button>
+    </div>
+
+    <div class="status" id="status"></div>
+
+    <div class="footer-links">
+      <a href="./privacy.html">Privacy Policy &amp; Terms</a>
+      <span>JK ANTONI</span>
+    </div>
+  </div>
+
+  <script>
+    function buildMessage(silent) {
+      const scopeEl = document.getElementById('scope');
+      const scopeText = scopeEl.options[scopeEl.selectedIndex].text;
+      const med = document.getElementById('medical').value || 'குறிப்பிடப்படவில்லை';
+      const contacts = document.getElementById('contacts').value || 'சேர்க்கப்படவில்லை';
+      const loc = document.getElementById('location').value || 'GPS கிடைக்கவில்லை';
+      const mode = silent ? 'SILENT SOS' : 'EMERGENCY SOS';
+      return `${mode} | Scope: ${scopeText} | Medical ID: ${med} | Location: ${loc} | Contacts: ${contacts}`;
+    }
+
+    function triggerSOS(silent) {
+      const msg = buildMessage(silent);
+      document.getElementById('status').textContent =
+        (silent ? 'Silent SOS தயார்: ' : 'SOS தயார்: ') + msg;
+    }
+
+    async function copySMS() {
+      const msg = buildMessage(false);
+      try {
+        await navigator.clipboard.writeText(msg);
+        document.getElementById('status').textContent = 'SMS நகலெடுக்கப்பட்டது.';
+      } catch {
+        document.getElementById('status').textContent = msg;
+      }
+    }
+
+    async function shareSMS() {
+      const msg = buildMessage(false);
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'EC Emergency', text: msg });
+          return;
+        } catch {}
+      }
+      copySMS();
+    }
+  </script>
+</body>
+</html>
