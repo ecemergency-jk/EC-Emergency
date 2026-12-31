@@ -1,0 +1,9 @@
+{
+  "appId": "com.jkantoni.ecemergency",
+  "appName": "EC Emergency",
+  "webDir": ".",
+  "server": {
+    "url": "https://ecemergency-jk.github.io/EC-Emergency/",
+    "cleartext": false
+  }
+}
