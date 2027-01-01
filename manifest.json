@@ -6,5 +6,17 @@
   "scope": "/EC-Emergency/",
   "display": "standalone",
   "background_color": "#0b1220",
-  "theme_color": "#0b1220"
+  "theme_color": "#0b1220",
+  "icons": [
+    {
+      "src": "/EC-Emergency/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/EC-Emergency/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
