@@ -190,5 +190,272 @@
       });
     }
   </script>
+
+<!-- EC EMERGENCY WHATSAPP IMAGE ALERT -->
+<style>
+.ec-alert-card {
+  background:#fff;
+  color:#101b38;
+  padding:20px;
+  margin:20px auto;
+  border-radius:20px;
+  max-width:560px;
+  box-shadow:0 4px 18px #0002;
+}
+.ec-alert-card input,
+.ec-alert-card textarea {
+  width:100%;
+  box-sizing:border-box;
+  padding:13px;
+  margin:7px 0 14px;
+  border:1px solid #ccc;
+  border-radius:10px;
+  font-size:16px;
+}
+.ec-alert-card button {
+  width:100%;
+  padding:16px;
+  margin-top:10px;
+  border:0;
+  border-radius:12px;
+  background:#087e55;
+  color:white;
+  font-size:17px;
+  font-weight:bold;
+}
+.ec-alert-card .gps-btn {background:#172747;}
+#ecImageStatus {
+  color:#087e55;
+  font-weight:bold;
+  margin-top:12px;
+}
+</style>
+
+<div class="ec-alert-card">
+  <h2>EC EMERGENCY</h2>
+  <h3>அவசர உதவி தேவை!</h3>
+
+  <label>நபரின் பெயர்</label>
+  <input id="ecPersonName" placeholder="முழுப் பெயர்">
+
+  <label>வயது</label>
+  <input id="ecPersonAge" type="number" placeholder="வயது">
+
+  <label>ரத்த வகை</label>
+  <input id="ecBlood" placeholder="உதாரணம்: O+">
+
+  <label>மருத்துவக் குறிப்புகள்</label>
+  <textarea id="ecMedical" placeholder="மருத்துவ விவரங்கள் / ஒவ்வாமை"></textarea>
+
+  <label>அவசரத் தொடர்பு எண்கள்</label>
+  <input id="ecPhone" placeholder="தொலைபேசி எண்கள்">
+
+  <label>தற்போதைய GPS இருப்பிடம்</label>
+  <input id="ecGPS" placeholder="GPS இருப்பிடம்">
+
+  <button class="gps-btn" onclick="ecGetGPS()">
+    தற்போதைய GPS இருப்பிடத்தைப் பெறுக
+  </button>
+
+  <button onclick="ecCreateAlertImage()">
+    அவசர எச்சரிக்கைப் படத்தை உருவாக்குக
+  </button>
+
+  <button onclick="ecShareAlertImage()">
+    WhatsApp-ல் படத்தைப் பகிரவும்
+  </button>
+
+  <p id="ecImageStatus"></p>
+</div>
+
+<script>
+let ecAlertBlob = null;
+
+function ecGetGPS() {
+  const status = document.getElementById("ecImageStatus");
+
+  if (!navigator.geolocation) {
+    status.textContent = "இந்த உலாவியில் GPS வசதி இல்லை.";
+    return;
+  }
+
+  status.textContent = "GPS இருப்பிடம் பெறப்படுகிறது...";
+
+  navigator.geolocation.getCurrentPosition(
+    position => {
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+
+      document.getElementById("ecGPS").value =
+        "https://maps.google.com/?q=" + lat + "," + lon;
+
+      status.textContent = "GPS இருப்பிடம் கிடைத்தது.";
+    },
+    () => {
+      status.textContent =
+        "GPS கிடைக்கவில்லை. Location Permission அனுமதிக்கவும்.";
+    },
+    {enableHighAccuracy:true, timeout:15000}
+  );
+}
+
+async function ecCreateAlertImage() {
+  const name = document.getElementById("ecPersonName").value.trim();
+  const age = document.getElementById("ecPersonAge").value.trim();
+  const blood = document.getElementById("ecBlood").value.trim();
+  const medical = document.getElementById("ecMedical").value.trim();
+  const phone = document.getElementById("ecPhone").value.trim();
+  const gps = document.getElementById("ecGPS").value.trim();
+
+  const status = document.getElementById("ecImageStatus");
+
+  if (!name || !gps) {
+    status.textContent = "பெயர் மற்றும் GPS இருப்பிடத்தை நிரப்பவும்.";
+    return;
+  }
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080;
+  canvas.height = 1350;
+
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#a90016";
+  ctx.fillRect(0,0,1080,1350);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(25,25,1030,1300);
+
+  ctx.fillStyle = "#d7192d";
+  ctx.fillRect(45,45,990,155);
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 64px Arial";
+  ctx.fillText("EC EMERGENCY",540,115);
+
+  ctx.font = "bold 34px sans-serif";
+  ctx.fillText("EVERY LIFE MATTERS",540,165);
+
+  ctx.fillStyle = "#a90016";
+  ctx.fillRect(55,220,970,100);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 48px sans-serif";
+  ctx.fillText("அவசர உதவி தேவை!",540,285);
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#172747";
+
+  const lines = [
+    ["நபரின் பெயர்",name],
+    ["வயது",age || "பதிவு செய்யப்படவில்லை"],
+    ["ரத்த வகை",blood || "தெரியவில்லை"],
+    ["மருத்துவக் குறிப்புகள்",medical || "குறிப்புகள் இல்லை"],
+    ["அவசரத் தொடர்பு",phone || "பதிவு செய்யப்படவில்லை"]
+  ];
+
+  let y = 405;
+
+  for (const [label,value] of lines) {
+    ctx.fillStyle = "#f1f3f8";
+    ctx.fillRect(65,y-48,950,125);
+
+    ctx.fillStyle = "#a90016";
+    ctx.font = "bold 30px sans-serif";
+    ctx.fillText(label,90,y);
+
+    ctx.fillStyle = "#172747";
+    ctx.font = "28px sans-serif";
+
+    const words = String(value).split(" ");
+    let line = "";
+    let lineY = y + 42;
+
+    for (const word of words) {
+      const test = line ? line + " " + word : word;
+
+      if (ctx.measureText(test).width > 880) {
+        ctx.fillText(line,90,lineY);
+        line = word;
+        lineY += 35;
+      } else {
+        line = test;
+      }
+    }
+
+    if (line) ctx.fillText(line,90,lineY);
+    y += 145;
+  }
+
+  ctx.fillStyle = "#fff0a8";
+  ctx.fillRect(65,1120,950,115);
+
+  ctx.fillStyle = "#172747";
+  ctx.font = "bold 29px sans-serif";
+  ctx.fillText("GPS இருப்பிடம்",90,1165);
+
+  ctx.font = "22px Arial";
+  ctx.fillText("Google Maps இணைப்பு கீழே உள்ளது",90,1205);
+
+  ctx.fillStyle = "#087e55";
+  ctx.font = "bold 25px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("EC EMERGENCY - EVERY LIFE MATTERS",540,1285);
+
+  ecAlertBlob = await new Promise(resolve =>
+    canvas.toBlob(resolve,"image/png")
+  );
+
+  if (!ecAlertBlob) {
+    status.textContent = "படம் உருவாக்க முடியவில்லை.";
+    return;
+  }
+
+  status.textContent = "அவசர எச்சரிக்கைப் படம் தயாராகிவிட்டது.";
+}
+
+async function ecShareAlertImage() {
+  const status = document.getElementById("ecImageStatus");
+
+  if (!ecAlertBlob) {
+    status.textContent = "முதலில் படத்தை உருவாக்குங்கள்.";
+    return;
+  }
+
+  const file = new File(
+    [ecAlertBlob],
+    "EC-Emergency-Alert.png",
+    {type:"image/png"}
+  );
+
+  try {
+    if (navigator.canShare &&
+        navigator.canShare({files:[file]})) {
+
+      await navigator.share({
+        title:"EC EMERGENCY ALERT",
+        text:"அவசர உதவி தேவை! GPS இருப்பிடத்துடன் கூடிய எச்சரிக்கை.",
+        files:[file]
+      });
+
+    } else {
+      const url = URL.createObjectURL(ecAlertBlob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "EC-Emergency-Alert.png";
+      a.click();
+
+      setTimeout(() => URL.revokeObjectURL(url),30000);
+
+      status.textContent =
+        "படம் சேமிக்கப்படுகிறது. WhatsApp-ல் படத்தைத் தேர்ந்தெடுத்துப் பகிரவும்.";
+    }
+  } catch(error) {
+    status.textContent =
+      "பகிர்வு நிறுத்தப்பட்டது அல்லது தோல்வியடைந்தது. மீண்டும் முயற்சிக்கவும்.";
+  }
+}
+</script>
 </body>
 </html>
